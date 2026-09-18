@@ -1,0 +1,54 @@
+{
+	"name": "@yusukeshib/pi-agent-controls",
+	"version": "0.1.0",
+	"description": "Give pi agents tools to inspect and change thinking levels, compact context, and resume work safely.",
+	"keywords": [
+		"pi-package",
+		"pi-extension",
+		"thinking-level",
+		"compaction",
+		"context"
+	],
+	"type": "module",
+	"license": "MIT",
+	"author": "Yusuke Shibata <yusukeshib@gmail.com>",
+	"homepage": "https://github.com/yusukeshib/pi-agent-controls#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/yusukeshib/pi-agent-controls.git"
+	},
+	"bugs": {
+		"url": "https://github.com/yusukeshib/pi-agent-controls/issues"
+	},
+	"files": [
+		"extensions/",
+		"README.md",
+		"LICENSE"
+	],
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"check": "bun run typecheck && bun run biome:check",
+		"release": "bun publish --access public",
+		"lint": "biome lint .",
+		"format": "biome format --write .",
+		"format:check": "biome format .",
+		"biome:check": "biome check ."
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.4.14",
+		"@earendil-works/pi-ai": "^0.85.1",
+		"@earendil-works/pi-coding-agent": "^0.85.1",
+		"typescript": "^5.7.0",
+		"typebox": "^1.0.0"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-ai": "*",
+		"@earendil-works/pi-coding-agent": "*",
+		"typebox": "*"
+	},
+	"pi": {
+		"extensions": [
+			"./extensions"
+		]
+	}
+}
