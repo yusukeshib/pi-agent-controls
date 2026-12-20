@@ -34,6 +34,28 @@ interface PresetConfig {
 
 type ModelLike = { provider: string; id: string; contextWindow?: number };
 
+/** Number of other tool calls in the assistant message that issued `toolCallId`. */
+function countSiblingToolCalls(
+	ctx: Pick<ExtensionContext, "sessionManager">,
+	toolCallId: string,
+): number {
+	const branch = ctx.sessionManager.getBranch();
+	for (let i = branch.length - 1; i >= 0; i--) {
+		const entry = branch[i] as {
+			type: string;
+			message?: { role?: string; content?: unknown };
+		};
+		if (entry.type !== "message" || entry.message?.role !== "assistant")
+			continue;
+		const content = Array.isArray(entry.message.content)
+			? (entry.message.content as { type?: string; id?: string }[])
+			: [];
+		const calls = content.filter((c) => c.type === "toolCall");
+		if (calls.some((c) => c.id === toolCallId)) return calls.length - 1;
+	}
+	return 0;
+}
+
 function isThinkingLevel(value: unknown): value is ThinkingLevel {
 	return (
 		typeof value === "string" &&
@@ -373,6 +395,20 @@ export default function (pi: ExtensionAPI) {
 			},
 		});
 	};
+
+	// compact_context aborts the turn, so sibling calls from the same assistant
+	// message can be cut off mid-run (for example a handoff-file write). Block it
+	// when batched; the siblings still run and the model can retry it alone.
+	pi.on("tool_call", async (event, ctx) => {
+		if (event.toolName !== "compact_context") return;
+		const siblings = countSiblingToolCalls(ctx, event.toolCallId);
+		if (siblings > 0) {
+			return {
+				block: true,
+				reason: `compact_context was called together with ${siblings} other tool call(s). Compaction aborts the turn and could cut them off, so it was not started. Let those calls finish, then call compact_context alone in its own message.`,
+			};
+		}
+	});
 
 	// Settings and the model registry are only available once a session is bound,
 	// so tools are (re)registered per session with the presets as a closed enum.

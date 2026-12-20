@@ -1,6 +1,6 @@
 {
 	"name": "@yusukeshib/pi-agent-controls",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Give pi agents tools to switch between user-defined model presets, compact context, and resume work safely.",
 	"keywords": [
 		"pi-package",
