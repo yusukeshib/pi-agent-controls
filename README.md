@@ -40,7 +40,7 @@ Switches the model and then the thinking level to a configured preset for subseq
 
 Starts context compaction, optionally activates a preset (`preset_after`) afterward, and resumes the session with an explicit continuation prompt. If compaction fails, the continuation is still sent with the error so work can continue without retrying compaction.
 
-The agent is instructed to call this tool by itself because compaction terminates the originating turn, and to persist any exact state that must survive lossy compaction first.
+The agent is instructed to call this tool by itself because compaction terminates the originating turn, and to persist any exact state that must survive lossy compaction first. If the model still batches `compact_context` with other tool calls in one message, the call is blocked before compaction starts: the other calls run to completion, and the model is told to call `compact_context` again on its own.
 
 ## Install
 
